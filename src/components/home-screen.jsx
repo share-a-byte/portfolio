@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import "./styles.css";
 import { NavBar } from "./nav";
 import Skills from "./skills";
@@ -13,37 +14,28 @@ import Blog from "./blogs";
 
 function CopyrightYear() {
   const [year, setYear] = useState(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
-
+  useEffect(() => setYear(new Date().getFullYear()), []);
   return year;
 }
 
 export function HomeScreen() {
   return (
-    <div className="flex flex-col min-h-[100vh] bg-black">
+    <>
       <NavBar />
-      <main className="flex-1">
+      <main>
         <About />
-        <div className="first-seperator"></div>
+        <hr className="section-divider" aria-hidden="true" />
         <Projects />
-        <div className="second-seperator"></div>
         <Experience />
-        <div className="first-seperator"></div>
         <Skills />
-        <div className="second-seperator"></div>
         <ContactForm />
-        <div className="first-seperator"></div>
         <Bookshelf />
         <Blog />
       </main>
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-indigo-300">
-        <p className="text-base text-white">
-          © <CopyrightYear /> Vani Ramesh. All rights reserved.
-        </p>
+      <footer className="wrap site-footer">
+        <p>© <CopyrightYear /> Vani Ramesh. All rights reserved.</p>
+        <a href="#about">Back to top <ArrowUp size={16} /></a>
       </footer>
-    </div>
+    </>
   );
 }

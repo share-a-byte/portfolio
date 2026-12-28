@@ -7,12 +7,12 @@ export const metadata = {
 
 export default function BookshelfAdmin() {
   return (
-    <main className="min-h-screen bg-black px-5 py-12 text-white">
+    <main className="subpage px-5">
       <div className="mx-auto max-w-xl">
-        <a className="text-sm text-indigo-300 hover:underline" href="/#bookshelf">
+        <a className="back-link" href="/#bookshelf">
           ← View public shelf
         </a>
-        <h1 className="mt-6 mb-8 text-4xl font-bold tracking-tight">My Bookshelf</h1>
+        <h1 className="display mb-8">My <em>bookshelf</em></h1>
         <ShelfEditor />
       </div>
     </main>

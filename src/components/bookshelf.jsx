@@ -52,13 +52,13 @@ export default function Bookshelf() {
   }
 
   return (
-    <section id="bookshelf" className="pt-12 md:pt-24 lg:pt-32 text-center text-white">
-      <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-        My Bookshelf
+    <section id="bookshelf" className="wrap pt-16 md:pt-24 text-center">
+      <h2 className="display">
+        My <em>bookshelf</em>
       </h2>
       {!book ? (
         <div className="mt-8 text-zinc-400">
-          <Library aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-indigo-300" />
+          <Library aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-purple-200" />
           <p role="status">
             {unavailable ? "The shelf is temporarily unavailable." :
               books ? "My first book is coming soon." : "Loading books…"}
@@ -88,10 +88,10 @@ export default function Bookshelf() {
               </button>
             )}
             <div aria-live="polite" className="min-w-0 flex-1 break-words">
-              <h3 className="text-xl font-bold">{book.title}</h3>
+              <h3 className="text-xl font-semibold">{book.title}</h3>
               <p className="text-zinc-300">{book.author}{book.year ? ` · ${book.year}` : ""}</p>
               <a href={`https://openlibrary.org/works/${book.id}`} target="_blank"
-                rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-indigo-300 hover:underline">
+                rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-purple-200 hover:underline">
                 Open Library <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>

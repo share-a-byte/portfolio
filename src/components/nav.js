@@ -1,217 +1,101 @@
-import React, { useRef, useState, useEffect } from "react";
-import { UserRound } from "lucide-react";
-import { motion } from "framer-motion";
-// HEROICONS
+import { useRef, useState } from "react";
+import { UserRound, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
-export const NavBar = () => {
-  const [isMobile, setIsMobile] = useState(false);
+const links = [
+  ["about", "Home", HomeIcon],
+  ["projects", "Projects", ProjectsIcon],
+  ["experience", "Experience", ExperienceIcon],
+  ["skills", "Skills", SkillIcon],
+  ["contact", "Contact", ContactIcon],
+  ["bookshelf", "About", UserRound],
+];
 
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkScreenSize();
-    window.addEventListener("resize", checkScreenSize);
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
+export function NavBar() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
+  const [cursor, setCursor] = useState({ left: 0, width: 0, opacity: 0 });
+  const reduceMotion = useReducedMotion();
 
-  return <>{isMobile ? <MobileNavBar /> : <DesktopNavBar />}</>;
-};
+  function highlight(event) {
+    const link = event.currentTarget;
+    setCursor({ left: link.offsetLeft, width: link.offsetWidth, opacity: 1 });
+  }
 
-const DesktopNavBar = () => {
-  return (
-    <div className="fixed top-0 left-0 right-0 z-50 pt-5 flex justify-center">
-      <SlideTabs />
-    </div>
-  );
-};
-
-const MobileNavBar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleNavItemClick = () => {
-    setIsOpen(false);
-  };
+  function hideCursor() {
+    setCursor(previous => ({ ...previous, opacity: 0 }));
+  }
 
   return (
-    <>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-5 right-5 z-50 p-2 bg-white rounded-full border-2 border-black"
+    <header>
+      <nav
+        aria-label="Main"
+        className="fixed left-1/2 top-5 z-50 hidden -translate-x-1/2 rounded-full border-2 border-black bg-white p-1 md:flex"
+        onMouseLeave={hideCursor}
+        onBlur={hideCursor}
       >
-        <MenuIcon />
-      </button>
-      {isOpen && (
-        <div className="fixed inset-0 bg-white z-40 p-5 pt-20">
-          <MobileTabs onItemClick={handleNavItemClick} />
-        </div>
-      )}
-    </>
-  );
-};
-
-const SlideTabs = () => {
-  const [position, setPosition] = useState({
-    left: 0,
-    width: 0,
-    opacity: 0,
-  });
-
-  return (
-    <ul
-      onMouseLeave={() => {
-        setPosition((pv) => ({
-          ...pv,
-          opacity: 0,
-        }));
-      }}
-      className="relative mx-auto flex rounded-full border-2 border-black bg-white p-1"
-    >
-      <NavItem
-        href="#about"
-        text="Home"
-        Icon={HomeIcon}
-        setPosition={setPosition}
-      />
-      <NavItem
-        href="#projects"
-        text="Projects"
-        Icon={ProjectsIcon}
-        setPosition={setPosition}
-      />
-      <NavItem
-        href="#experience"
-        text="Experience"
-        Icon={ExperienceIcon}
-        setPosition={setPosition}
-      />
-      <NavItem
-        href="#skills"
-        text="Skills"
-        Icon={SkillIcon}
-        setPosition={setPosition}
-      />
-      <NavItem
-        href="#contact"
-        text="Contact"
-        Icon={ContactIcon}
-        setPosition={setPosition}
-      />
-      <NavItem
-        href="#bookshelf"
-        text="About"
-        Icon={UserRound}
-        setPosition={setPosition}
-      />
-      <Cursor position={position} />
-    </ul>
-  );
-};
-
-const MobileTabs = ({ onItemClick }) => {
-  return (
-    <ul className="space-y-4 flex flex-col items-end">
-      <MobileNavItem
-        href="#about"
-        text="Home"
-        Icon={HomeIcon}
-        onClick={onItemClick}
-      />
-      <MobileNavItem
-        href="#projects"
-        text="Projects"
-        Icon={ProjectsIcon}
-        onClick={onItemClick}
-      />
-      <MobileNavItem
-        href="#experience"
-        text="Experience"
-        Icon={ExperienceIcon}
-        onClick={onItemClick}
-      />
-      <MobileNavItem
-        href="#skills"
-        text="Skills"
-        Icon={SkillIcon}
-        onClick={onItemClick}
-      />
-      <MobileNavItem
-        href="#contact"
-        text="Contact"
-        Icon={ContactIcon}
-        onClick={onItemClick}
-      />
-      <MobileNavItem
-        href="#bookshelf"
-        text="About"
-        Icon={UserRound}
-        onClick={onItemClick}
-      />
-    </ul>
-  );
-};
-
-const MobileNavItem = ({ href, text, Icon, onClick }) => {
-  return (
-    <li className="w-full">
-      <a
-        href={href}
-        className="flex items-center justify-end space-x-4 text-lg text-black"
-        onClick={onClick}
+        {links.map(([id, label, Icon]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onMouseEnter={highlight}
+            onFocus={highlight}
+            className="relative z-10 flex items-center gap-2 rounded-full px-3 py-3 text-sm text-white mix-blend-difference lg:px-5 lg:text-base"
+          >
+            {label} <Icon />
+          </a>
+        ))}
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-1 rounded-full bg-black"
+          initial={false}
+          animate={cursor}
+          transition={reduceMotion ? { duration: 0 } : undefined}
+        />
+      </nav>
+      <div
+        className="md:hidden"
+        onKeyDown={event => {
+          if (event.key === "Escape") {
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}
       >
-        <span className="text-lg">{text}</span>{" "}
-        {/* Ensure consistent font size */}
-        <Icon className="w-6 h-6" />
-      </a>
-    </li>
+        <button
+          ref={toggle}
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-expanded={open}
+          aria-controls="mobile-links"
+          onClick={() => setOpen(!open)}
+          className="fixed right-5 top-5 z-50 rounded-full border-2 border-black bg-white p-2 text-black"
+        >
+          {open ? <X /> : <MenuIcon />}
+        </button>
+        <nav
+          id="mobile-links"
+          aria-label="Main"
+          hidden={!open}
+          className="fixed inset-0 z-40 overflow-auto bg-white p-5 pt-20 text-black"
+        >
+          {links.map(([id, label, Icon]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-end gap-4 py-2.5 text-lg"
+            >
+              {label} <Icon />
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
   );
-};
-
-const NavItem = ({ href, text, Icon, setPosition }) => {
-  return (
-    <a href={href}>
-      <Tab setPosition={setPosition}>
-        <div className="flex items-center space-x-2">
-          <span>{text}</span>
-          <Icon className="w-5 h-5" />
-        </div>
-      </Tab>
-    </a>
-  );
-};
-
-const Tab = ({ children, setPosition }) => {
-  const ref = useRef(null);
-
-  return (
-    <li
-      ref={ref}
-      onMouseEnter={() => {
-        if (!ref?.current) return;
-        const { width } = ref.current.getBoundingClientRect();
-        setPosition({
-          left: ref.current.offsetLeft,
-          width,
-          opacity: 1,
-        });
-      }}
-      className="relative z-10 block cursor-pointer px-3 py-1.5 text-sm text-white mix-blend-difference md:py-3 lg:px-5 lg:text-base"
-    >
-      {children}
-    </li>
-  );
-};
-
-const Cursor = ({ position }) => {
-  return (
-    <motion.li
-      animate={{
-        ...position,
-      }}
-      className="absolute z-0 h-8 rounded-full bg-black md:h-12"
-    />
-  );
-};
+}
 
 function MenuIcon() {
   return (
