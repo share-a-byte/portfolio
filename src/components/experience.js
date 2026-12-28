@@ -3,6 +3,7 @@ import { motion, useAnimation } from "framer-motion";
 import { useIntersectionObserver } from "@/lib/useIntersectionObserver";
 import {
   BriefcaseBusinessIcon,
+  ChevronDown,
   FuelIcon,
   LineChart,
   Recycle,
@@ -142,15 +143,23 @@ function Job({ variants, ...props }) {
         </div>
         <div className="sm:flex w-full bg-gray-200 h-0.5"></div>
       </div>
-      <div className="mt-3 sm:pr-8 text-center sm:text-left">
-        <h3 className="text-lg font-semibold text-white">
-          {props.jobTitle} @ {props.company}
-        </h3>
-        <time className="block mb-2 text-sm font-normal leading-none text-gray-300">
-          {props.timePeriod}
-        </time>
-        <p className="text-base font-normal">{props.description}</p>
-      </div>
+      <details className="group mt-3 text-center sm:text-left">
+        <summary className="block cursor-pointer list-none rounded-sm focus-visible:outline-offset-4 focus-visible:outline-indigo-300 [&::-webkit-details-marker]:hidden">
+          <h3 className="flex items-center gap-2 pl-7 text-lg font-semibold group-hover:text-indigo-200 sm:pl-0">
+            <span className="flex-1">
+              {props.jobTitle} @ {props.company}
+              <time className="block mt-1 text-sm font-normal text-gray-300">
+                {props.timePeriod}
+              </time>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className="h-5 w-5 shrink-0 text-indigo-300 motion-safe:transition-transform group-open:rotate-180"
+            />
+          </h3>
+        </summary>
+        <p className="mt-2 text-base font-normal sm:pr-8">{props.description}</p>
+      </details>
     </motion.div>
   );
 }

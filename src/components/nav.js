@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 // HEROICONS
 
@@ -97,9 +98,9 @@ const SlideTabs = () => {
         setPosition={setPosition}
       />
       <NavItem
-        href="#blog"
-        text="Blog"
-        Icon={BlogIcon}
+        href="#bookshelf"
+        text="About"
+        Icon={UserRound}
         setPosition={setPosition}
       />
       <Cursor position={position} />
@@ -141,9 +142,9 @@ const MobileTabs = ({ onItemClick }) => {
         onClick={onItemClick}
       />
       <MobileNavItem
-        href="#blog"
-        text="Blog"
-        Icon={BlogIcon}
+        href="#bookshelf"
+        text="About"
+        Icon={UserRound}
         onClick={onItemClick}
       />
     </ul>
@@ -194,7 +195,7 @@ const Tab = ({ children, setPosition }) => {
           opacity: 1,
         });
       }}
-      className="relative z-10 block cursor-pointer px-3 py-1.5 text-sm text-white mix-blend-difference md:px-5 md:py-3 md:text-base"
+      className="relative z-10 block cursor-pointer px-3 py-1.5 text-sm text-white mix-blend-difference md:py-3 lg:px-5 lg:text-base"
     >
       {children}
     </li>
@@ -226,25 +227,6 @@ function MenuIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
         d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-      />
-    </svg>
-  );
-}
-
-function BlogIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke-width="1.5"
-      stroke="currentColor"
-      class="size-6"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672Zm-7.518-.267A8.25 8.25 0 1 1 20.25 10.5M8.288 14.212A5.25 5.25 0 1 1 17.25 10.5"
       />
     </svg>
   );
