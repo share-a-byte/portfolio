@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import ShelfEditor from "./shelf-editor";
 
 export const metadata = {
@@ -7,7 +6,6 @@ export const metadata = {
 };
 
 export default function BookshelfAdmin() {
-  if (process.env.NODE_ENV !== "development") notFound();
   return (
     <main className="min-h-screen bg-black px-5 py-12 text-white">
       <div className="mx-auto max-w-xl">

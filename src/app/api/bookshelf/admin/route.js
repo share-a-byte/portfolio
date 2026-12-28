@@ -1,13 +1,7 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { cookies } from "next/headers";
-import { listBooks, updateBooks } from "@/lib/bookshelf-store";
+import { isAdmin, listBooks, supabase } from "@/lib/bookshelf-store";
 
-// Local development reloads modules when the shelf file changes.
-const auth = (globalThis.bookshelfAuth ??= { attempts: 0, resetAt: 0 });
 const cookie = "bookshelf_session";
-const lifetime = 3600;
-const config = process.env.BOOKSHELF_PASSWORD_HASH;
 const workId = /^OL\d{1,14}W$/;
 
 function error(message, status) {
@@ -17,33 +11,36 @@ function error(message, status) {
 function setCookie(value, maxAge) {
   cookies().set(cookie, value, {
     path: "/api/bookshelf/admin", httpOnly: true, sameSite: "strict",
-    maxAge,
+    secure: process.env.NODE_ENV === "production", maxAge,
   });
 }
 
-function digest(value) {
-  return createHash("sha256").update(config).update(value).digest("hex");
+async function login(email, password) {
+  if (typeof email !== "string" || !email.trim() || email.length > 254 ||
+      typeof password !== "string" || !password || password.length > 256) {
+    return error("Enter your email and password.", 400);
+  }
+
+  const response = await supabase("/auth/v1/token?grant_type=password", {
+    method: "POST", body: { email: email.trim(), password },
+  });
+  if (response.status === 429) return error("Too many attempts. Please try again later.", 429);
+  if (response.status >= 500) return error("Sign-in is temporarily unavailable.", 503);
+  if (!response.ok) return error("Unable to sign in with these credentials.", 401);
+
+  const { access_token: token, expires_in: seconds } = await response.json();
+  if (!(await isAdmin(token))) return error("This account cannot edit the shelf.", 403);
+  setCookie(token, Math.min(seconds, 3600));
+  return Response.json({ signedIn: true, books: await listBooks() });
 }
 
-async function login(password) {
-  if (Date.now() >= auth.resetAt) {
-    auth.attempts = 0;
-    auth.resetAt = Date.now() + 60000;
-  }
-  if (++auth.attempts > 10) return error("Try again in a minute.", 429);
-  if (typeof password !== "string" || !password || password.length > 256) {
-    return error("Enter your password.", 400);
-  }
-  const [salt, hash] = config.split(":");
-  const candidate = await promisify(scrypt)(password, salt, 64);
-  if (!timingSafeEqual(candidate, Buffer.from(hash, "hex"))) {
-    return error("Incorrect password.", 401);
-  }
-  const session = randomBytes(32).toString("hex");
-  auth.session = digest(session);
-  auth.expires = Date.now() + lifetime * 1000;
-  setCookie(session, lifetime);
-  return Response.json({ signedIn: true, books: listBooks() });
+async function save(token, book) {
+  const response = await supabase("/rest/v1/bookshelf_books", {
+    method: "POST", token, body: book,
+  });
+  if (response.status === 409) return error("Already on your shelf.", 409);
+  if (!response.ok) return error("Could not add this book.", response.status);
+  return Response.json({ books: await listBooks() }, { status: 201 });
 }
 
 async function search(query) {
@@ -87,33 +84,31 @@ function validBook(book) {
 }
 
 export async function POST(request) {
-  const host = request.headers.get("host") || "";
-  if (process.env.NODE_ENV !== "development" || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) {
-    return error("Not found.", 404);
-  }
+  const origin = request.headers.get("origin");
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json"
-      || (request.headers.has("origin") && request.headers.get("origin") !== `http://${host}`)) {
+      || (origin && origin !== `${request.nextUrl.protocol}//${request.headers.get("host")}`)) {
     return error("Invalid request.", 403);
-  }
-  if (!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(config || "")) {
-    return error("Bookshelf sign-in is not configured.", 503);
   }
   const body = await request.json().catch(() => null);
   if (!body?.action) return error("Invalid request.", 400);
   try {
-    if (body.action === "login") return await login(body.password);
-    const session = cookies().get(cookie)?.value;
-    const signedIn = Boolean(session && Date.now() < auth.expires && digest(session) === auth.session);
+    if (body.action === "login") return await login(body.email, body.password);
+    const token = cookies().get(cookie)?.value;
+    if (body.action === "logout") {
+      setCookie("", 0);
+      if (token) {
+        await supabase("/auth/v1/logout?scope=local", { method: "POST", token }).catch(() => {});
+      }
+      return Response.json({ signedIn: false });
+    }
+
+    const signedIn = await isAdmin(token);
     if (body.action === "status") {
-      return Response.json({ signedIn, books: signedIn ? listBooks() : [] });
+      return Response.json({ signedIn, books: signedIn ? await listBooks() : [] });
     }
     if (!signedIn) return error("Please sign in again.", 401);
 
     switch (body.action) {
-      case "logout":
-        auth.session = null;
-        setCookie("", 0);
-        return Response.json({ signedIn: false });
       case "search":
         return await search(body.query);
       case "add": {
@@ -125,13 +120,16 @@ export async function POST(request) {
         if (typeof base === "string" && typeof accent === "string" && hex.test(base) && hex.test(accent)) {
           book.colors = { base, accent };
         }
-        const books = updateBooks("add", book);
-        if (!books) return error("Already on your shelf.", 409);
-        return Response.json({ books }, { status: 201 });
+        return await save(token, book);
       }
-      case "remove":
+      case "remove": {
         if (typeof body.id !== "string" || !workId.test(body.id)) return error("Invalid book.", 400);
-        return Response.json({ books: updateBooks("remove", { id: body.id }) });
+        const result = await supabase(`/rest/v1/bookshelf_books?id=eq.${body.id}`, {
+          method: "DELETE", token,
+        });
+        if (!result.ok) return error("Could not remove this book.", result.status);
+        return Response.json({ books: await listBooks() });
+      }
       default:
         return error("Unknown action.", 400);
     }

@@ -1,17 +1,48 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Library } from "lucide-react";
-import books from "@/data/books.json";
 import BookSpine from "./book-spine";
 import BookCover from "./book-cover";
 import styles from "./bookshelf.module.css";
 
 export default function Bookshelf() {
-  const [selected, setSelected] = useState(0);
+  const [books, setBooks] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
   const shelf = useRef(null);
-  const book = books[selected] || books[0];
+  const selected = Math.max(0, books?.findIndex(book => book.id === selectedId) ?? 0);
+  const book = books?.[selected];
+
+  useEffect(() => {
+    let controller;
+    async function refresh() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      try {
+        const response = await fetch("/api/bookshelf", { signal, cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!signal.aborted) {
+          setBooks(data);
+          setUnavailable(false);
+        }
+      } catch {
+        if (!signal.aborted) setUnavailable(true);
+      }
+    }
+
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
 
   function select(index) {
-    setSelected(index);
+    setSelectedId(books[index].id);
     requestAnimationFrame(() => {
       shelf.current?.children[index]?.scrollIntoView({
         block: "nearest", inline: "center",
@@ -28,7 +59,10 @@ export default function Bookshelf() {
       {!book ? (
         <div className="mt-8 text-zinc-400">
           <Library aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-indigo-300" />
-          <p>My first book is coming soon.</p>
+          <p role="status">
+            {unavailable ? "The shelf is temporarily unavailable." :
+              books ? "My first book is coming soon." : "Loading books…"}
+          </p>
         </div>
       ) : (
         <div className="mx-auto mt-4 max-w-5xl">
