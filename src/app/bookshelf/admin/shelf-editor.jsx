@@ -91,13 +91,14 @@ export default function ShelfEditor() {
 
   function submit(event) {
     event.preventDefault();
-    const value = new FormData(event.currentTarget).get("value");
+    const form = new FormData(event.currentTarget);
+    const value = form.get("value");
     if (signedIn) {
       if (!searching) search(value);
       return;
     }
     event.currentTarget.reset();
-    run(async () => initialize(await request("login", { password: value })));
+    run(async () => initialize(await request("login", { email: form.get("email"), password: value })));
   }
 
   function add(book) {
@@ -110,7 +111,7 @@ export default function ShelfEditor() {
   }
 
   function remove(book) {
-    if (!window.confirm(`Remove “${book.title}” from your shelf?`)) return;
+    if (!window.confirm(`Remove “${book.title}” from your public shelf?`)) return;
     run(async () => {
       const result = await request("remove", { id: book.id });
       setBooks(result.books);
@@ -159,6 +160,15 @@ export default function ShelfEditor() {
   return (
     <>
       <form onSubmit={submit} key={String(signedIn)}>
+        {!signedIn && (
+          <div className="mb-4">
+            <label htmlFor="email" className="mb-2 block">Admin email</label>
+            <input
+              required id="email" name="email" className={input}
+              type="email" autoComplete="username" maxLength={254}
+            />
+          </div>
+        )}
         <div className="mb-2 flex justify-between">
           <label htmlFor="value">{signedIn ? "Search Open Library" : "Admin password"}</label>
           {signedIn && (
@@ -185,8 +195,7 @@ export default function ShelfEditor() {
       {signedIn && (
         <>
           <p className="text-sm text-zinc-400">
-            Edits save to <code>src/data/books.json</code> on this computer.
-            Commit and push the file to publish your changes.
+            Changes appear on your public shelf as soon as you save them.
           </p>
           {renderBooks(results, true)}
           <h2 className="mt-8 text-xl font-bold">On my shelf ({books.length})</h2>
