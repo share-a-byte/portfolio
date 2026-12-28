@@ -19,8 +19,8 @@ export default function BookSpine({ book }) {
   const height = 240 + seed % 40;
   const width = (longTitle ? 51 : 43) + seed % 10;
   const names = book.author.split(",")[0].trim().split(/\s+/);
-  const surname = names[names.length - 1];
-  const author = surname.length > 1 && surname.length * 6 <= width - 8
+  const surname = names[names.length - 1].normalize();
+  const author = surname.length > 1 && surname.length * 7 <= width - 8
     ? surname
     : names.slice(0, 3).map(name => name[0]).join(" · ");
 
