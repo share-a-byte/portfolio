@@ -1,0 +1,94 @@
+[
+  {
+    "id": "OL8257090W",
+    "isbn": "9781541699090",
+    "title": "Man's Search for Ultimate Meaning",
+    "author": "Viktor Emil Frankl",
+    "cover": 465226,
+    "year": 1997,
+    "colors": {
+      "base": "#d0e4fa",
+      "accent": "#95a60d"
+    }
+  },
+  {
+    "id": "OL31139905W",
+    "isbn": "9781665092418",
+    "title": "Stay Sane in an Insane World",
+    "author": "Greg Harden, Steve Hamilton, Tom Brady",
+    "cover": null,
+    "year": 2023
+  },
+  {
+    "id": "OL17590212W",
+    "isbn": "9782924061640",
+    "title": "The Subtle Art of Not Giving a F*ck",
+    "author": "Mark Manson",
+    "cover": 8231990,
+    "year": 2016,
+    "colors": {
+      "base": "#f84f04",
+      "accent": "#6e2912"
+    }
+  },
+  {
+    "id": "OL21177W",
+    "isbn": "9781907439025",
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "cover": 12818862,
+    "year": 1846,
+    "colors": {
+      "base": "#1a1a25",
+      "accent": "#e6cb94"
+    }
+  },
+  {
+    "id": "OL17889978W",
+    "isbn": "9781784877477",
+    "title": "My Year of Rest and Relaxation",
+    "author": "Ottessa Moshfegh",
+    "cover": 8202400,
+    "year": 2018,
+    "colors": {
+      "base": "#4f4939",
+      "accent": "#e772b4"
+    }
+  },
+  {
+    "id": "OL27846746W",
+    "isbn": "9781982172015",
+    "title": "Chip War",
+    "author": "Chris Miller, Chris Miller",
+    "cover": 12968901,
+    "year": 2022,
+    "colors": {
+      "base": "#fafaf9",
+      "accent": "#d0b56f"
+    }
+  },
+  {
+    "id": "OL36522668W",
+    "isbn": null,
+    "title": "The Autobiography of Malcolm X",
+    "author": "Malcolm X",
+    "cover": 14875135,
+    "year": 1964,
+    "colors": {
+      "base": "#0c0c0c",
+      "accent": "#998668"
+    }
+  },
+  {
+    "id": "OL23166W",
+    "isbn": "9781408271155",
+    "title": "East of Eden",
+    "author": "John Steinbeck",
+    "cover": 11386937,
+    "year": 1952,
+    "colors": {
+      "base": "#e5ca94",
+      "accent": "#f11902"
+    }
+  }
+]
