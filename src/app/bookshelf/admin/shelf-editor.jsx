@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { coverColors } from "@/lib/cover-colors";
 import BookCover from "@/components/book-cover";
 
-const button = "rounded-lg bg-indigo-200 px-4 py-3 font-semibold text-black hover:bg-indigo-100 disabled:opacity-60";
-const input = "w-full min-w-0 rounded-lg border border-zinc-600 bg-zinc-950 p-3 focus:outline-indigo-300";
+const button = "pill primary disabled:opacity-60";
+const input = "w-full min-w-0 rounded-xl border border-white/20 bg-black/40 p-3 focus:outline-purple-300";
 
 async function request(action, data = {}, signal = undefined) {
   const response = await fetch("/api/bookshelf/admin", {
@@ -144,7 +144,7 @@ export default function ShelfEditor() {
                 </p>
               </div>
               <button
-                className="shrink-0 py-3 text-sm text-indigo-200 hover:underline disabled:text-zinc-500"
+                className="shrink-0 py-3 text-sm text-purple-200 hover:underline disabled:text-zinc-500"
                 disabled={busy || onShelf}
                 onClick={() => isResult ? add(book) : remove(book)}
               >
@@ -172,7 +172,7 @@ export default function ShelfEditor() {
         <div className="mb-2 flex justify-between">
           <label htmlFor="value">{signedIn ? "Search Open Library" : "Admin password"}</label>
           {signedIn && (
-            <button type="button" disabled={busy} onClick={logout} className="text-indigo-300">
+            <button type="button" disabled={busy} onClick={logout} className="text-purple-300">
               Sign out
             </button>
           )}
@@ -191,7 +191,7 @@ export default function ShelfEditor() {
           </button>
         </div>
       </form>
-      <p className="my-4 text-indigo-200" role="status">{busy ? "Loading…" : searching ? "Searching…" : message}</p>
+      <p className="my-4 text-purple-200" role="status">{busy ? "Loading…" : searching ? "Searching…" : message}</p>
       {signedIn && (
         <>
           <p className="text-sm text-zinc-400">

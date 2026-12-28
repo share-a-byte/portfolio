@@ -3,31 +3,69 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  color-scheme: dark;
+  --night: #0c0a11;
+  --paper: #fbf9ff;
+  --muted: #bcb6c7;
+  --lavender: #d4b9ff;
+  --line: rgb(218 200 248 / 16%);
+  --panel: #18141f;
+  --gutter: clamp(1.25rem, 6vw, 6rem);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+html { scroll-padding-top: 76px; }
+body { background: var(--night); color: var(--paper); -webkit-font-smoothing: antialiased; }
+::selection { background: #e0c1ff; color: #1e102e; }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 4px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+.wrap { width: min(1120px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.display {
+  font: 400 clamp(min(8.5vw, 2rem), 3.7vw, 3rem)/1.16 var(--display), sans-serif;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.display em { color: var(--lavender); font-style: normal; }
+.eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--lavender); }
+.pill, .round-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 46px;
+  border: 1px solid #ffffff45;
+  border-radius: 99px;
+  font-weight: 550;
+  font-size: .95rem;
+  padding: 0 1.35rem;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.round-link { width: 46px; padding: 0; }
+.pill:hover, .round-link:hover { background-color: #ffffff15; border-color: #f6eaff; }
+.primary { color: #190e27; background: #eadcff; border-color: transparent; }
+.primary:hover { color: #120820; background: white; }
+.subpage {
+  min-height: 100svh;
+  padding-block: clamp(2.25rem, 6vw, 6rem);
+  background: linear-gradient(180deg, #100b19ad, var(--night) 640px), url('/img/aurora.jpg') center top / 100% 660px no-repeat;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dfc9ff;
+  font-size: .95rem;
+  margin-bottom: 2rem;
+}
+.back-link:hover { color: white; }
+.post-body { overflow-wrap: anywhere; }
+.post-body iframe { width: min(100%, 560px); height: auto; aspect-ratio: 16 / 9; border-radius: 1rem; }
+@media (max-width: 640px) {
+  .post-body img { float: none !important; margin-inline: auto !important; }
 }
