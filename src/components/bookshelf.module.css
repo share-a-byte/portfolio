@@ -19,7 +19,7 @@
   border-radius: 3px;
 }
 
-.book[aria-pressed="true"] {
+.book[aria-current="true"] {
   width: 180px;
   height: 270px;
   margin-inline: 7px;
@@ -30,7 +30,24 @@
 .book:first-child { margin-left: auto; }
 .book:last-child { margin-right: auto; }
 
-.book[aria-pressed="true"]::after {
+.reading::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 10px auto 10px 4px;
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to top, #e4cbff var(--progress), #251a32 var(--progress));
+  box-shadow: 0 0 0 1px #140b24b3, 0 0 0 2px #fff3;
+  pointer-events: none;
+}
+
+/* Leave space for the progress bar without shrinking the spine lettering. */
+.reading .binding { width: calc(var(--width) + 8px); }
+.reading .title { left: calc(50% + 4px); }
+.reading .spine > .author { left: 12px; }
+
+.book[aria-current="true"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -156,7 +173,14 @@
 .arrow:hover { background: #31233f; }
 .book:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 
+.bookTitle {
+  font: 400 clamp(1.35rem, 5vw, 1.75rem)/1.25 var(--display), sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .book { transition: transform 180ms ease; }
-  .book[aria-pressed="false"]:hover { transform: translateY(-12px); }
+  .book[aria-current="false"]:hover { transform: translateY(-12px); }
 }

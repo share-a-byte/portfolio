@@ -18,25 +18,6 @@ export const NatureIcon = () => {
   );
 };
 
-export const StockIcon = () => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-      className="size-6"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-      />
-    </svg>
-  );
-};
-
 export const HappyIcon = () => {
   return (
     <svg
@@ -88,7 +69,7 @@ export const projects = [
     description:
       "A mobile app that helps people track water use and reduce waste.",
     image: "/projects/natra.png",
-    link: "https://www.wearenatra.com/",
+    link: "https://github.com/share-a-byte/natra-master",
     accomplishments:
       "Over 1,000 users saved more than 300,000 gallons of water and $5,000, and avoided more than 2,000 kg of solid waste.",
     tech: "GoogleMLKit, Flutter, MySQL, Firebase, React.js",
@@ -117,19 +98,6 @@ export const projects = [
     link: "https://github.com/share-a-byte/greenthread",
     accomplishments: "Winner of CSBase Climate Hackathon",
     tech: "Next.js, TailwindCSS, Python, GPT-4, BeautifulSoup",
-  },
-  {
-    title: "Ticker",
-    color: "indigo",
-    icon: <StockIcon />,
-    category: "Finance",
-    description:
-      "A trading algorithm built with market indicators and historical data.",
-    image: "/projects/trading.jpg",
-    link: "#",
-    accomplishments:
-      "Executed 40+ successful trades based on algorithm designed. 3.0 Win/Loss Ratio",
-    tech: "Python, Alpaca, PyAlgoTrade, AWS Lambda",
   },
   {
     title: "Carbonation Depth of Cement",

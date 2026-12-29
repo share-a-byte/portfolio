@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { coverColors } from "@/lib/cover-colors";
+import ReadingForm from "./reading-form";
 import BookCover from "@/components/book-cover";
 
 const button = "pill primary disabled:opacity-60";
@@ -25,6 +26,7 @@ export default function ShelfEditor() {
   const [signedIn, setSignedIn] = useState(false);
   const [books, setBooks] = useState([]);
   const [results, setResults] = useState([]);
+  const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [searching, setSearching] = useState(false);
@@ -32,6 +34,7 @@ export default function ShelfEditor() {
 
   useEffect(() => {
     if (!signedIn) {
+      setEditing(null);
       setSearching(false);
       setResults([]);
     }
@@ -101,12 +104,22 @@ export default function ShelfEditor() {
     run(async () => initialize(await request("login", { email: form.get("email"), password: value })));
   }
 
-  function add(book) {
+  function add(book, details = {}) {
     run(async () => {
       const colors = await coverColors(book.cover);
-      const result = await request("add", { book: { ...book, colors } });
+      const result = await request("add", { book: { ...book, colors, ...details } });
       setBooks(result.books);
+      setEditing(null);
       setMessage(`Added “${book.title}” to your shelf.`);
+    });
+  }
+
+  function update(book, details) {
+    run(async () => {
+      const result = await request("update", { id: book.id, ...details });
+      setBooks(result.books);
+      setEditing(null);
+      setMessage(`Updated reading details for “${book.title}”.`);
     });
   }
 
@@ -132,8 +145,9 @@ export default function ShelfEditor() {
       <ul className="divide-y divide-zinc-800">
         {items.map(book => {
           const onShelf = isResult && books.some(item => item.id === book.id);
+          const open = editing === book;
           return (
-            <li key={book.id} className="flex items-center gap-3 py-4">
+            <li key={book.id} className="flex flex-wrap items-center gap-x-3 py-4">
               <span className="h-[72px] w-12 shrink-0 overflow-hidden rounded">
                 <BookCover book={book} />
               </span>
@@ -142,14 +156,29 @@ export default function ShelfEditor() {
                 <p className="text-sm text-zinc-400">
                   {book.author}{book.year ? ` · ${book.year}` : ""}
                 </p>
+                {!onShelf && (
+                  <button className="py-1 text-left text-sm text-purple-200 hover:underline"
+                    disabled={busy} aria-expanded={open}
+                    onClick={() => setEditing(open ? null : book)}>
+                    {isResult ? "Add with details" : book.progress == null ? "Edit reading details" :
+                      book.progress === 100 ? "Finished · Edit" : `Reading · ${book.progress}% · Edit`}
+                  </button>
+                )}
               </div>
-              <button
-                className="shrink-0 py-3 text-sm text-purple-200 hover:underline disabled:text-zinc-500"
-                disabled={busy || onShelf}
-                onClick={() => isResult ? add(book) : remove(book)}
-              >
-                {isResult ? (onShelf ? "On shelf" : "+ Add") : "Remove"}
-              </button>
+              {!open && (
+                <button
+                  className="shrink-0 py-3 text-sm text-purple-200 hover:underline disabled:text-zinc-500"
+                  disabled={busy || onShelf}
+                  onClick={() => isResult ? add(book) : remove(book)}
+                >
+                  {isResult ? (onShelf ? "On shelf" : "+ Add") : "Remove"}
+                </button>
+              )}
+              {open && (
+                <ReadingForm book={book} isResult={isResult} busy={busy}
+                  onSave={details => isResult ? add(book, details) : update(book, details)}
+                  onCancel={() => setEditing(null)} />
+              )}
             </li>
           );
         })}
@@ -195,7 +224,7 @@ export default function ShelfEditor() {
       {signedIn && (
         <>
           <p className="text-sm text-zinc-400">
-            Changes appear on your public shelf as soon as you save them.
+            Add reading dates, progress, ratings, reviews and quotes to your public shelf. A finish date sets progress to 100%.
           </p>
           {renderBooks(results, true)}
           <h2 className="mt-8 text-xl font-bold">On my shelf ({books.length})</h2>

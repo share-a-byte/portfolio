@@ -6,7 +6,7 @@ export default function ContactForm() {
   return (
     <section className="wrap section contact" id="contact">
       <div>
-        <h2 className="display">Get in <em>touch</em></h2>
+        <h2 className="display">Get in touch</h2>
         <p>Have a project in mind, an opportunity to share, or a book to recommend? I’d love to hear from you.</p>
       </div>
       {state.succeeded ? (
