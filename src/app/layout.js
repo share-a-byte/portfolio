@@ -3,14 +3,14 @@ import "./globals.css";
 
 const sans = DM_Sans({ subsets: ["latin"], display: "swap" });
 const headline = Unbounded({
-  weight: "400",
+  weight: "variable",
   subsets: ["latin"],
   variable: "--display",
 });
 
 export const metadata = {
   title: "Vani Ramesh",
-  description: "Computer science student at UIUC. Explore my projects, work experience, bookshelf, and writing.",
+  description: "Interested in building software for a more sustainable and inclusive world. Studied computer science at UIUC. Explore my projects, work experience, bookshelf, and writing.",
   icons: { icon: "/img/favicon.ico" },
 };
 

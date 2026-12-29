@@ -6,9 +6,9 @@ const links = [
   ["about", "Home", HomeIcon],
   ["projects", "Projects", ProjectsIcon],
   ["experience", "Experience", ExperienceIcon],
+  ["bookshelf", "About", UserRound],
   ["skills", "Skills", SkillIcon],
   ["contact", "Contact", ContactIcon],
-  ["bookshelf", "About", UserRound],
 ];
 
 export function NavBar() {

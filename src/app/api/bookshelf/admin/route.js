@@ -74,6 +74,42 @@ async function search(query) {
   }
 }
 
+function validDate(value) {
+  if (value == null) return true;
+  if (typeof value !== "string" || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+// Omitted fields stay unchanged on PATCH. Explicit nulls clear optional values.
+function readingDetails({ progress, started_on, finished_on, rating, review, favorite_quotes }) {
+  if (progress != null && (!Number.isInteger(progress) || progress < 0 || progress > 100)) {
+    return { problem: "Enter a whole percentage from 0 to 100." };
+  }
+  if (!validDate(started_on) || !validDate(finished_on)) {
+    return { problem: "Enter a valid reading date." };
+  }
+  if (started_on && finished_on && started_on > finished_on) {
+    return { problem: "The finish date cannot be before the start date." };
+  }
+  if (rating != null && (typeof rating !== "number" || rating < 0 || rating > 5 || !Number.isInteger(rating * 2))) {
+    return { problem: "Rate the book from 0 to 5 in half-star steps." };
+  }
+  if (review != null && typeof review !== "string") return { problem: "Invalid review." };
+  if (favorite_quotes !== undefined && (!Array.isArray(favorite_quotes) ||
+      !favorite_quotes.every(quote => typeof quote === "string"))) {
+    return { problem: "Enter each quote as text." };
+  }
+  return {
+    details: {
+      progress: finished_on ? 100 : progress,
+      started_on, finished_on, rating,
+      review: review === undefined ? undefined : review?.trim() || null,
+      favorite_quotes: favorite_quotes?.map(quote => quote.trim()).filter(Boolean),
+    },
+  };
+}
+
 function validBook(book) {
   return typeof book?.id === "string" && workId.test(book.id)
     && typeof book.title === "string" && book.title.trim() && book.title.length <= 300
@@ -114,13 +150,31 @@ export async function POST(request) {
       case "add": {
         if (!validBook(body.book)) return error("Invalid book.", 400);
         const { id, title, author, cover, year, isbn } = body.book;
-        const book = { id, isbn, title, author, cover, year };
+        const { details, problem } = readingDetails(body.book);
+        if (problem) return error(problem, 400);
+        const book = { id, isbn, title, author, cover, year, ...details };
         const { base, accent } = body.book.colors || {};
         const hex = /^#[a-f0-9]{6}$/i;
         if (typeof base === "string" && typeof accent === "string" && hex.test(base) && hex.test(accent)) {
           book.colors = { base, accent };
         }
         return await save(token, book);
+      }
+      case "progress":
+      case "update": {
+        const { id } = body;
+        if (typeof id !== "string" || !workId.test(id)) return error("Invalid book.", 400);
+        const changes = body.action === "progress" ? { progress: body.progress } : body;
+        const { details, problem } = readingDetails(changes);
+        if (problem) return error(problem, 400);
+        if (Object.values(details).every(value => value === undefined)) return error("No changes provided.", 400);
+        const result = await supabase(`/rest/v1/bookshelf_books?id=eq.${id}`, {
+          method: "PATCH", token, body: details,
+        });
+        if (!result.ok) return error("Could not update reading details. Check your dates and progress.", result.status);
+        const books = await listBooks();
+        if (!books.some(book => book.id === id)) return error("Book is no longer on the shelf.", 404);
+        return Response.json({ books });
       }
       case "remove": {
         if (typeof body.id !== "string" || !workId.test(body.id)) return error("Invalid book.", 400);

@@ -19,7 +19,7 @@ export async function supabase(path, { method = "GET", token = "", body = undefi
 
 export async function listBooks() {
   const response = await supabase(
-    "/rest/v1/bookshelf_books?select=id,title,author,year,isbn,cover,colors&order=added_at.desc,id.asc"
+    "/rest/v1/bookshelf_books?select=id,title,author,year,isbn,cover,colors,progress,started_on,finished_on,rating,review,favorite_quotes&order=added_at.desc,id.asc"
   );
   if (!response.ok) throw new Error("Cannot read the bookshelf");
   return response.json();

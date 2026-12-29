@@ -4,13 +4,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { projects } from "@/lib/project_constants";
 import Modal from "./modal";
 
-const categories = ["All", "Environment", "Finance", "Other"];
-
-const badgeColors = {
-  emerald: "bg-emerald-400",
-  fuchsia: "bg-fuchsia-400",
-  indigo: "bg-indigo-400",
-};
+const categories = ["All", ...Array.from(new Set(projects.map(item => item.category))).sort()];
 
 export default function Projects() {
   const [active, setActive] = useState("All");
@@ -39,9 +33,6 @@ export default function Projects() {
           <button className="project" key={item.title} onClick={() => setProject(item)} aria-haspopup="dialog">
             <span className="project-image">
               <Image src={item.image} alt="" fill sizes="(max-width: 700px) 95vw, (max-width: 1050px) 45vw, 380px" />
-            </span>
-            <span aria-hidden="true" className={`project-badge ${badgeColors[item.color]}`}>
-              {item.icon}
             </span>
             <span className="project-name">{item.title} <ArrowUpRight size={21} /></span>
             <span className="project-description">{item.description}</span>

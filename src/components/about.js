@@ -1,29 +1,59 @@
 import Image from "next/image";
 import { ArrowUpRight, Github, Linkedin } from "lucide-react";
 
-function Star({ className }) {
+const fullName = "Vani Ramesh";
+
+function ResumeLink() {
   return (
-    <svg viewBox="0 0 40 40" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M20 0C22 15 25 18 40 20C25 22 22 25 20 40C18 25 15 22 0 20C15 18 18 15 20 0Z" />
-    </svg>
+    <a className="pill primary resume-link" href="/resume" target="_blank" rel="noopener noreferrer" aria-label="View resume">
+      <svg className="resume-ring" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <path id="resume-circle" d="M60 60m-48 0a48 48 0 1 1 96 0a48 48 0 1 1-96 0" />
+        </defs>
+        <text fill="currentColor" textAnchor="middle">
+          <textPath href="#resume-circle" startOffset="25%">VIEW RESUME</textPath>
+          <textPath href="#resume-circle" startOffset="75%">VIEW RESUME</textPath>
+        </text>
+        <circle cx="8" cy="60" r="2.3" fill="currentColor" />
+        <circle cx="112" cy="60" r="2.3" fill="currentColor" />
+      </svg>
+      <span>View resume</span>
+      <ArrowUpRight size={18} className="resume-arrow" aria-hidden="true" />
+    </a>
   );
 }
 
 export default function About() {
   return (
     <section id="about" className="hero">
-      <div className="wrap hero-inner">
+      <div className="hero-inner">
+        <div className="hero-art">
+          <Image
+            src="/img/vani.webp"
+            alt="Vani Ramesh among pink flowers"
+            width={1120}
+            height={1120}
+            sizes="(max-width: 960px) min(70vw, 410px), min(39vw, 540px)"
+            quality={88}
+            priority
+          />
+          <h1 className="display">
+            {fullName.split(" ").map(word => (
+              <span className="name-line" key={word}>
+                {word}
+                <span aria-hidden="true">{word}</span>
+              </span>
+            ))}
+          </h1>
+        </div>
         <div className="intro">
-          <h1 className="display">Vani <em>Ramesh</em></h1>
           <p className="hello">Hi there, I’m Vani! <span aria-hidden="true">👋🏽</span></p>
           <p className="bio">
-            I’m a computer science student at <strong>UIUC</strong> building software
-            for a more sustainable and inclusive world.
+            Interested in building software for a more sustainable and inclusive world.
+            Studied computer science at <strong>UIUC</strong>.
           </p>
           <div className="hero-links">
-            <a className="pill primary" href="/resume" target="_blank" rel="noopener noreferrer">
-              View résumé <ArrowUpRight size={18} />
-            </a>
+            <ResumeLink />
             <a className="round-link" aria-label="LinkedIn" href="https://www.linkedin.com/in/vani-ramesh/" target="_blank" rel="noopener noreferrer">
               <Linkedin size={19} />
             </a>
@@ -31,9 +61,6 @@ export default function About() {
               <Github size={20} />
             </a>
           </div>
-        </div>
-        <div className="portrait">
-          <Image src="/projects/me.jpg" alt="Vani Ramesh" priority width={640} height={640} sizes="(max-width: 720px) 200px, 340px" />
         </div>
       </div>
     </section>
